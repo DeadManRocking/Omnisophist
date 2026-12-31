@@ -1,0 +1,710 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Omnisophistic Panel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a three-step casting sheet (Brief -> Panel -> Verdict), one column of working sections, expert cards in a wrapping grid. */
+:root{
+  --bg:#f3f5fa; --surface:#ffffff; --sunk:#e8ecf5; --ink:#0d1324; --muted:#47506a; --line:#cfd5e4;
+  --accent:#1c46c9; --accent-ink:#ffffff; --accent-soft:#dfe7ff;
+  --warn:#a34700; --warn-soft:#ffe9d6; --bad:#8a1538; --bad-soft:#fde1ea; --ok:#0b5c3b; --ok-soft:#d8f2e6;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1020; --surface:#141b2e; --sunk:#0f1526; --ink:#eef1f8; --muted:#a9b1c7; --line:#2b3552;
+  --accent:#86a8ff; --accent-ink:#081030; --accent-soft:#1d2a52;
+  --warn:#ffb46b; --warn-soft:#3a2510; --bad:#ff8fae; --bad-soft:#3d1424; --ok:#6fe0ae; --ok-soft:#0f3325;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1020; --surface:#141b2e; --sunk:#0f1526; --ink:#eef1f8; --muted:#a9b1c7; --line:#2b3552;
+  --accent:#86a8ff; --accent-ink:#081030; --accent-soft:#1d2a52;
+  --warn:#ffb46b; --warn-soft:#3a2510; --bad:#ff8fae; --bad-soft:#3d1424; --ok:#6fe0ae; --ok-soft:#0f3325;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px;display:flex;flex-direction:column;gap:28px}
+header.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:14px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,5vw,44px);line-height:1;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
+.conn{font-family:var(--f-mono);font-size:12px;padding:6px 10px;border:1.5px solid var(--line);border-radius:999px;color:var(--muted)}
+.conn.on{border-color:var(--ok);color:var(--ok)}
+.conn.off{border-color:var(--bad);color:var(--bad)}
+section.step{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:16px}
+.step-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.step-n{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;background:var(--ink);color:var(--surface);padding:3px 8px;border-radius:4px}
+h2{font-family:var(--f-display);font-weight:600;font-size:22px;margin:0;text-wrap:balance}
+.hint{color:var(--muted);font-size:13.5px;margin:0}
+label.lbl{display:block;font-weight:600;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+textarea,input[type=text],select{width:100%;font:inherit;color:var(--ink);background:var(--sunk);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{resize:vertical;min-height:90px}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2>*{min-width:0}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.check{display:flex;gap:8px;align-items:center;font-size:14px}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+button{font:inherit;font-weight:600;border-radius:8px;border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);padding:10px 16px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.danger{border-color:var(--bad);color:var(--bad)}
+button.ghost{border-color:var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.notice{border:1.5px solid var(--warn);background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:10px 14px;font-size:14px}
+.notice.bad{border-color:var(--bad);background:var(--bad-soft)}
+.example-tag{font-family:var(--f-mono);font-size:11px;background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn);padding:2px 6px;border-radius:4px;margin-left:8px;letter-spacing:.04em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;background:var(--accent-soft);color:var(--ink);border:1px solid var(--accent);padding:3px 10px;border-radius:999px}
+/* panel editor */
+.panel-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.pcard{border:1.5px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--sunk)}
+.pcard.off{opacity:.5}
+.pcard .top{display:flex;gap:8px;align-items:center}
+.pcard .top input[type=text]{font-weight:600;padding:6px 8px}
+.pcard .disc{font-size:12.5px;padding:5px 8px}
+.pcard textarea{min-height:84px;font-size:13.5px;padding:8px}
+[hidden]{display:none!important}
+.pcard .seat{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;color:var(--accent)}
+.x{border:none;background:none;padding:4px 8px;font-size:18px;line-height:1;color:var(--muted)}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:22px;color:var(--muted);text-align:left}
+/* results */
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.rcard{border:1.5px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;background:var(--surface)}
+.rcard h3{font-family:var(--f-display);font-weight:600;font-size:17px;margin:0}
+.rcard .q{font-size:13px;color:var(--muted);font-style:italic;margin:0}
+.status{font-family:var(--f-mono);font-size:11.5px;padding:3px 8px;border-radius:4px;border:1.5px solid currentColor;white-space:nowrap}
+.st-wait{color:var(--muted)} .st-run{color:var(--accent)} .st-done{color:var(--ok)} .st-fail{color:var(--bad)} .st-stop{color:var(--warn)}
+.rhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.kv{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;margin:4px 0 2px}
+.kv.plus{color:var(--ok)} .kv.minus{color:var(--bad)} .kv.fix{color:var(--accent)}
+ul.l{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:14px}
+.verdict-line{border-top:1.5px solid var(--line);padding-top:8px;font-weight:600}
+.scores{display:flex;flex-direction:column;gap:5px}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) 110px 30px;gap:8px;align-items:center;font-size:13px}
+.bar{height:8px;background:var(--sunk);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.num{font-family:var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+.thinking{color:var(--muted);font-size:14px}
+/* synthesis */
+.synth{border:2px solid var(--ink);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:16px;background:var(--surface)}
+.vbadge{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:800;font-size:22px;padding:6px 14px;border-radius:8px;border:2px solid currentColor}
+.v-go{color:var(--ok);background:var(--ok-soft)} .v-revise{color:var(--warn);background:var(--warn-soft)} .v-rethink{color:var(--bad);background:var(--bad-soft)}
+.synth h4{font-family:var(--f-display);font-weight:600;font-size:16px;margin:0 0 6px}
+.synth .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.synth .cols>*{min-width:0}
+@media (max-width:760px){.synth .cols{grid-template-columns:1fr}}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.imp{font-family:var(--f-mono);font-size:11px;padding:2px 6px;border-radius:4px;border:1.5px solid currentColor}
+.imp-High{color:var(--bad)} .imp-Medium{color:var(--warn)} .imp-Low{color:var(--muted)}
+.conflict{border-left:4px solid var(--warn);padding:6px 0 6px 12px;display:flex;flex-direction:column;gap:3px;font-size:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;font-weight:600;z-index:20}
+@media (prefers-reduced-motion:no-preference){.st-run::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;animation:p 1s infinite alternate}@keyframes p{to{opacity:.2}}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Omnisophistic Panel</h1>
+      <p class="sub">Describe the job, cast a panel of independent experts from every field, and get each one's verdict plus a synthesis.</p>
+    </div>
+    <span id="conn" class="conn">Connecting to Claude…</span>
+  </header>
+
+  <div id="globalNotice" class="notice bad" hidden></div>
+
+  <!-- STEP 1 -->
+  <section class="step" aria-labelledby="s1h">
+    <div class="step-h"><span class="step-n">STEP 1</span><h2 id="s1h">The brief</h2></div>
+    <div class="grid2">
+      <div>
+        <label class="lbl" for="brief">Scenario brief<span id="exBrief" class="example-tag">EXAMPLE</span></label>
+        <textarea id="brief" rows="6" placeholder="Who is this for, what is it for, and what should the panel judge? Example: a story for teens; analyze for the demographic's psychology, literary and didactic value, and marketability."></textarea>
+      </div>
+      <div>
+        <label class="lbl" for="content">Content to analyze<span id="exContent" class="example-tag">EXAMPLE</span></label>
+        <textarea id="content" rows="6" placeholder="Paste the story, idea, proposal, copy, lyrics or plan here."></textarea>
+        <p class="hint" id="contentCount"></p>
+      </div>
+    </div>
+    <div class="controls">
+      <div>
+        <label class="lbl" for="preset">Starting panel</label>
+        <select id="preset"></select>
+      </div>
+      <div>
+        <label class="lbl" for="size">Panel size: <span id="sizeVal">7</span> experts</label>
+        <input id="size" type="range" min="3" max="15" value="7" style="width:100%;accent-color:var(--accent)">
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;justify-content:end">
+        <label class="check"><input type="checkbox" id="seatReader" checked> Target Reader / Buyer seat</label>
+        <label class="check"><input type="checkbox" id="seatRed" checked> Red Team Skeptic seat</label>
+      </div>
+    </div>
+    <div class="controls">
+      <div>
+        <label class="lbl" for="expertModel">Expert model</label>
+        <select id="expertModel">
+          <option value="claude-sonnet-5-5">Sonnet 5.5 (recommended)</option>
+          <option value="claude-opus-5-5">Opus 5.5 (deeper, uses more)</option>
+          <option value="claude-haiku-5-5">Haiku 5.5 (fast, shallow)</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl" for="synthModel">Synthesis model</label>
+        <select id="synthModel">
+          <option value="claude-opus-5-5">Opus 5.5 (recommended)</option>
+          <option value="claude-sonnet-5-5">Sonnet 5.5</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <button id="castBtn" class="primary">Cast panel from brief</button>
+      <button id="presetBtn" class="ghost">Use starting panel as is</button>
+      <span class="hint" id="castStatus"></span>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="step" aria-labelledby="s2h">
+    <div class="step-h"><span class="step-n">STEP 2</span><h2 id="s2h">The panel</h2></div>
+    <p class="hint">Turn experts off, rewrite the question each one owns, or add your own. Each expert runs as a separate Claude call and never sees the others' answers.</p>
+    <div>
+      <label class="lbl" for="criteria">Judging criteria (comma-separated)</label>
+      <input type="text" id="criteria" placeholder="e.g. Reader psychology, Literary quality, Didactic value, Marketability">
+    </div>
+    <div id="panelList" class="panel-list"></div>
+    <div class="row">
+      <select id="addSel" style="max-width:340px"></select>
+      <button id="addBtn" class="ghost">Add expert</button>
+      <button id="addCustom" class="ghost">Add custom expert</button>
+    </div>
+    <div class="row">
+      <button id="runBtn" class="primary">Run panel</button>
+      <button id="stopBtn" class="danger" hidden>Stop</button>
+      <span class="hint" id="runStatus"></span>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="step" aria-labelledby="s3h">
+    <div class="step-h"><span class="step-n">STEP 3</span><h2 id="s3h">Verdicts</h2></div>
+    <div id="synthBox"><div class="empty">The synthesis appears here after the panel runs: a scorecard against your criteria, where the experts agree, where they conflict and who is right, the fixes ranked by impact, and a final verdict.</div></div>
+    <div class="row" id="exportRow" hidden>
+      <button id="copyBtn">Copy report as text</button>
+      <button id="pdfBtn" hidden>Download PDF</button>
+      <button id="resynthBtn" class="ghost">Run synthesis again</button>
+    </div>
+    <div id="results" class="res-grid"></div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(() => {
+// ---------- ROSTER: Role | College | lens ----------
+const ROSTER_RAW = `Economist|Business|who pays, how much, and why the numbers do or don't work
+CFO|Business|cash flow, margins, costs, and financial survival
+Startup Investor|Business|whether this can grow, what the return is, and why to fund or pass
+Marketer|Business|positioning, channels, and how buyers find and choose it
+Brand Strategist|Business|identity, promise, and how it is remembered
+Sales Lead|Business|what makes a buyer say yes, and the objections that stop the deal
+Supply-Chain Manager|Business|sourcing, logistics, and what breaks at scale
+Franchise Operator|Business|whether it can be repeated by others, location after location
+Novelist|Humanities|story, character, stakes, and structure
+Poet|Humanities|which words carry weight, rhythm, and compression
+Literary Critic|Humanities|craft, originality, and place in the literary tradition
+Historian|Humanities|precedent: who tried this before and what happened
+Philosopher / Ethicist|Humanities|the argument's logic, values, and moral consequences
+Translator|Humanities|clarity across languages and cultures, and what gets lost
+Abstract Painter|Arts|visual impact, composition, and what it looks like at a glance
+Sculptor|Arts|form, negative space, and what removal would improve
+Theatre Director|Arts|pacing, tension, the reveal, and holding an audience
+Film Editor|Arts|cuts, rhythm, and what should be trimmed or reordered
+Composer|Arts|structure, motif, tension and release
+Songwriter|Arts|hook, lyric craft, and singability
+Music Producer|Arts|arrangement, sound, and commercial readiness of a track
+Graphic Designer|Arts|layout, hierarchy, typography, and visual communication
+Photographer|Arts|framing, light, and what the eye lands on first
+Psychologist|Social Sciences|motivation, emotion, and why someone acts or walks away
+Adolescent Developmental Psychologist|Social Sciences|how teens think, feel, and respond at this developmental stage
+Anthropologist|Social Sciences|which group this is for and what it means to them culturally
+Sociologist|Social Sciences|social forces, class, and community effects
+Behavioral Economist|Social Sciences|biases, incentives, and how real people actually decide
+Political Scientist|Social Sciences|power, policy, and stakeholders who will support or block it
+Biologist|Natural Sciences|living systems, growth, adaptation, and emergence
+Chemist|Natural Sciences|materials, reactions, and what combines well or badly
+Physicist|Natural Sciences|first principles, forces, and physical limits
+Ecologist|Natural Sciences|environmental impact and sustainability over time
+Statistician|Natural Sciences|evidence quality, sample sizes, and claims the data can't support
+Mechanical Engineer|Engineering & Tech|how the parts work together and where it fails
+Electrical Engineer|Engineering & Tech|power, signals, connectivity, and safety margins
+Civil Engineer|Engineering & Tech|infrastructure, codes, loads, and site constraints
+Software Architect|Engineering & Tech|system design, scalability, and technical debt
+UX Designer|Engineering & Tech|whether real users can understand and use it
+Data Scientist|Engineering & Tech|what can be measured, predicted, and learned from data
+Security Analyst|Engineering & Tech|vulnerabilities, abuse cases, and access
+Physician|Health|health effects, clinical plausibility, and patient safety
+Nurse|Health|practical care, patient experience, and frontline reality
+Public Health Researcher|Health|population effects, evidence, and outcomes
+Nutritionist|Health|food, diet, and nutritional claims
+Trial Lawyer|Law & Policy|how an opponent would attack it, and liability exposure
+IP Attorney|Law & Policy|copyright, trademark, patents, and ownership
+Regulatory / Compliance Officer|Law & Policy|rules, licenses, and compliance requirements
+Grant Reviewer|Law & Policy|fit to the funder's published priorities, need, outcomes, and budget logic
+Policy Analyst|Law & Policy|public policy context, impact, and implementation
+K-12 Teacher|Education|classroom use, age fit, and what students actually learn
+Curriculum Designer|Education|learning objectives, sequence, and standards alignment
+Librarian|Education|discoverability, audience, and collection value
+Instructional Designer|Education|learning experience, engagement, and assessment
+Acquisitions Editor|Media & Publishing|whether a publisher would buy it, and what the list needs
+Literary Agent|Media & Publishing|market comps, pitchability, and the deal
+Journalist|Media & Publishing|the news angle, accuracy, and the headline
+Technical Copywriter|Media & Publishing|clear, accurate, persuasive technical writing
+SEO Specialist|Media & Publishing|search visibility, keywords, and discoverability online
+Podcast Producer|Media & Publishing|audio format, episode potential, and audience retention
+Carpenter|Trades & Vocational|whether it can actually be built and if it will hold up
+Butcher|Trades & Vocational|what to cut, and what value is being wasted
+Electrician|Trades & Vocational|wiring, load, code, and practical install reality
+Mechanic|Trades & Vocational|diagnosis, maintenance, and what wears out first
+Plumber|Trades & Vocational|flow, pressure, leaks, and hidden failure points
+Welder|Trades & Vocational|joints, strength, and fabrication reality
+Chef|Trades & Vocational|ingredients, balance, presentation, and timing
+Farmer|Trades & Vocational|seasons, yields, land, and working with uncertainty
+HVAC Technician|Trades & Vocational|energy flow, efficiency, and hidden inefficiencies
+Locksmith|Trades & Vocational|security, access, and how someone gets in
+Parent|Everyday People|whether a parent would trust it, buy it, or allow it
+Retiree|Everyday People|value, clarity, and patience for complexity
+Small-Town Shop Owner|Everyday People|local practicality and what real customers say
+Teenager|Everyday People|whether it feels real, cringe, or worth their time
+Skeptical Customer|Everyday People|why they would not buy it`;
+const ROSTER = ROSTER_RAW.split("\n").map(l => { const [role, college, lens] = l.split("|"); return { role, college, lens }; });
+const byRole = r => ROSTER.find(x => x.role.toLowerCase() === r.toLowerCase());
+
+// ---------- PRESETS ----------
+const PRESETS = [
+  { id:"auto", name:"Auto-cast from brief", criteria:[], experts:[] },
+  { id:"ya", name:"Young Adult Fiction for Market", criteria:["Reader psychology","Literary quality","Didactic value","Marketability","Age appropriateness"], experts:["Adolescent Developmental Psychologist","Literary Critic","Novelist","K-12 Teacher","Literary Agent","Acquisitions Editor","Librarian"] },
+  { id:"biz", name:"Business Idea Validation", criteria:["Market demand","Unit economics","Feasibility","Risk","Defensibility"], experts:["Economist","Startup Investor","CFO","Marketer","Regulatory / Compliance Officer","Supply-Chain Manager","Behavioral Economist"] },
+  { id:"pub", name:"Book or Publishing Proposal", criteria:["Concept strength","Audience fit","Writing quality","Commercial potential","Author platform"], experts:["Acquisitions Editor","Literary Agent","Journalist","Marketer","Literary Critic","Technical Copywriter"] },
+  { id:"grant", name:"Grant Proposal Review", criteria:["Funder fit","Need and evidence","Feasibility","Budget logic","Measurable outcomes"], experts:["Grant Reviewer","Policy Analyst","Statistician","CFO","Public Health Researcher","Sociologist"] },
+  { id:"arg", name:"Argument Stress Test", criteria:["Logic","Evidence","Persuasiveness","Vulnerabilities","Clarity"], experts:["Trial Lawyer","Philosopher / Ethicist","Historian","Statistician","Journalist","Psychologist"] },
+  { id:"app", name:"App or Product Launch", criteria:["User need","Usability","Pricing","Distribution","Technical risk"], experts:["UX Designer","Software Architect","Marketer","Startup Investor","Security Analyst","Brand Strategist","Behavioral Economist"] },
+  { id:"song", name:"Song or Lyrics", criteria:["Lyric craft","Hook","Emotional impact","Originality","Commercial potential"], experts:["Songwriter","Poet","Composer","Music Producer","Theatre Director","Anthropologist"] },
+  { id:"copy", name:"Marketing Copy", criteria:["Clarity","Persuasion","Brand voice","Call to action","Audience fit"], experts:["Marketer","Brand Strategist","Poet","Behavioral Economist","SEO Specialist","Graphic Designer"] },
+  { id:"lesson", name:"Lesson or Course Design", criteria:["Learning objectives","Engagement","Accessibility","Assessment","Practicality"], experts:["Curriculum Designer","Instructional Designer","K-12 Teacher","Adolescent Developmental Psychologist","Librarian","Theatre Director"] },
+];
+
+const EXAMPLE_BRIEF = "This business idea needs to be validated by business experts familiar with the engineering field, as well as a technical copywriter and a publisher, since it is part of a commercial book of recommended business ideas. Judge market demand, feasibility, risk, and whether the write-up is good enough to publish.";
+const EXAMPLE_CONTENT = "Gutter Drone Co. (example idea)\n\nA two-person service that cleans and inspects gutters on two- and three-story homes using a tethered drone with a rotating brush head and a camera, so no one climbs a ladder. Target market: homeowners in rainy, tree-heavy regions and property managers with many units. Pricing: $149 per house, $99 per unit for bundles of 10+. Startup cost estimated at $18,000 for two drones, a trailer, insurance, and training. Revenue goal: 6 houses per day, 4 days a week, March through December.";
+
+// ---------- STATE ----------
+const S = { panel: [], results: {}, synth: null, running: false, ctrls: [], sample: null, downloads: null, uid: 1, lastRun: null };
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); } for (const c of kids.flat()) if (c != null) n.append(c.nodeType ? c : document.createTextNode(String(c))); return n; };
+const toast = msg => { const t = el("div", { class: "toast", role: "status", text: msg }); document.body.append(t); setTimeout(() => t.remove(), 2200); };
+
+// ---------- DRAFT (per-viewer convenience) ----------
+const KEY = "omni-panel-draft-v1";
+function saveDraft() { try { localStorage.setItem(KEY, JSON.stringify({ brief: $("brief").value, content: $("content").value, preset: $("preset").value, size: $("size").value, criteria: $("criteria").value, panel: S.panel })); } catch (e) {} }
+function loadDraft() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+
+// ---------- INIT UI ----------
+PRESETS.forEach(p => $("preset").append(el("option", { value: p.id, text: p.name })));
+const colleges = [...new Set(ROSTER.map(r => r.college))];
+colleges.forEach(c => { const g = el("optgroup", { label: c }); ROSTER.filter(r => r.college === c).forEach(r => g.append(el("option", { value: r.role, text: r.role }))); $("addSel").append(g); });
+
+const d = loadDraft();
+if (d && (d.brief || d.content)) {
+  $("brief").value = d.brief || ""; $("content").value = d.content || ""; $("preset").value = d.preset || "auto";
+  $("size").value = d.size || 7; $("criteria").value = d.criteria || ""; S.panel = Array.isArray(d.panel) ? d.panel : [];
+  S.panel.forEach(p => { p.id = S.uid++; });
+} else {
+  $("brief").value = EXAMPLE_BRIEF; $("content").value = EXAMPLE_CONTENT; $("preset").value = "biz";
+}
+function syncExampleTags() { $("exBrief").hidden = $("brief").value !== EXAMPLE_BRIEF; $("exContent").hidden = $("content").value !== EXAMPLE_CONTENT; }
+function syncCount() { const n = $("content").value.length; $("contentCount").textContent = n ? `${n.toLocaleString()} characters${n > 60000 ? " (experts read the first 60,000)" : ""}` : ""; }
+$("sizeVal").textContent = $("size").value;
+["brief", "content"].forEach(id => $(id).addEventListener("input", () => { syncExampleTags(); syncCount(); saveDraft(); }));
+$("size").addEventListener("input", () => { $("sizeVal").textContent = $("size").value; saveDraft(); });
+$("preset").addEventListener("change", saveDraft);
+$("criteria").addEventListener("input", saveDraft);
+syncExampleTags(); syncCount();
+
+// ---------- PANEL EDITOR ----------
+function getCriteria() { return $("criteria").value.split(",").map(s => s.trim()).filter(Boolean).slice(0, 8); }
+function addExpert(p) { S.panel.push({ id: S.uid++, on: true, role: p.role || "", discipline: p.discipline || "", question: p.question || "", seat: p.seat || "" }); }
+function renderPanel() {
+  const box = $("panelList"); box.replaceChildren();
+  if (!S.panel.length) { box.append(el("div", { class: "empty", style: "grid-column:1/-1" }, "No panel yet. In step 1, press ", el("b", { text: "Cast panel from brief" }), " to have Claude pick experts for your scenario, or ", el("b", { text: "Use starting panel as is" }), " to load a preset without using any Claude usage.")); }
+  S.panel.forEach(p => {
+    const card = el("div", { class: "pcard" + (p.on ? "" : " off") });
+    const cb = el("input", { type: "checkbox", id: "on" + p.id, "aria-label": "Include this expert" }); cb.checked = p.on;
+    cb.addEventListener("change", () => { p.on = cb.checked; card.classList.toggle("off", !p.on); saveDraft(); updateRunBtn(); });
+    const role = el("input", { type: "text", id: "role" + p.id, value: p.role, "aria-label": "Expert role" });
+    role.addEventListener("input", () => { p.role = role.value; saveDraft(); });
+    const rm = el("button", { class: "x", title: "Remove", "aria-label": "Remove expert", text: "✕" });
+    rm.addEventListener("click", () => { S.panel = S.panel.filter(x => x !== p); renderPanel(); saveDraft(); });
+    const disc = el("input", { type: "text", class: "disc", id: "disc" + p.id, value: p.discipline, placeholder: "Discipline / specialty", "aria-label": "Discipline" });
+    disc.addEventListener("input", () => { p.discipline = disc.value; saveDraft(); });
+    const q = el("textarea", { id: "q" + p.id, "aria-label": "The question this expert owns", placeholder: "The one question this expert owns" }); q.value = p.question;
+    q.addEventListener("input", () => { p.question = q.value; saveDraft(); });
+    card.append(el("div", { class: "top" }, cb, role, rm));
+    if (p.seat) card.append(el("span", { class: "seat", text: p.seat === "reader" ? "TARGET READER SEAT" : "RED TEAM SEAT" }));
+    card.append(disc, q);
+    box.append(card);
+  });
+  updateRunBtn();
+}
+$("addBtn").addEventListener("click", () => { const r = byRole($("addSel").value); if (r) { addExpert({ role: r.role, discipline: r.college, question: cap(r.lens) + "?" }); renderPanel(); saveDraft(); } });
+$("addCustom").addEventListener("click", () => { addExpert({ role: "Custom expert", discipline: "", question: "" }); renderPanel(); saveDraft(); const last = S.panel[S.panel.length - 1]; const r = $("role" + last.id); if (r) { r.focus(); r.select(); } });
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+function seatsFor(briefText) {
+  const out = [];
+  if ($("seatReader").checked) out.push({ seat: "reader", role: "Target Reader / Buyer", discipline: "The actual end person this is for", question: "As the exact person this is meant for, would I read, use, or buy this, and what would make me stop?" });
+  if ($("seatRed").checked) out.push({ seat: "red", role: "Red Team Skeptic", discipline: "Adversarial review", question: "What is the strongest case that this fails, and what is everyone else likely to miss?" });
+  return out;
+}
+$("presetBtn").addEventListener("click", () => {
+  const p = PRESETS.find(x => x.id === $("preset").value);
+  if (!p || p.id === "auto") { $("castStatus").textContent = "Pick a starting panel other than Auto-cast, or press Cast panel from brief."; return; }
+  S.panel = [];
+  p.experts.forEach(r => { const x = byRole(r); if (x) addExpert({ role: x.role, discipline: x.college, question: cap(x.lens) + "?" }); });
+  seatsFor().forEach(addExpert);
+  $("criteria").value = p.criteria.join(", ");
+  $("castStatus").textContent = `Loaded ${p.name}. Edit the panel in step 2.`;
+  renderPanel(); saveDraft();
+});
+
+// ---------- SAMPLE HELPERS ----------
+const tierFor = m => m.includes("opus") ? "complex" : m.includes("haiku") ? "quick" : "default";
+const errCopy = c => ({
+  not_granted: "Claude access wasn't allowed for this page. Reload the page to be asked again.",
+  sampling_disabled: "Claude isn't available for this account here.",
+  rate_limited: "Usage limit or too many requests. Wait a bit, then run again.",
+  refused: "Declined under Claude's content rules.",
+  session_expired: "Your Claude session expired. Sign in again, then reload.",
+  invalid_json: "The answer came back in the wrong format. Run again.",
+  empty_completion: "No answer came back. Run again.",
+  prompt_too_large: "The content is too long. Shorten it and run again.",
+  cancelled: "Stopped.",
+}[c] || "A connection problem interrupted this call. Run again.");
+const FATAL = new Set(["not_granted", "sampling_disabled", "session_expired", "not_declared", "capability_disabled", "capability_removed"]);
+function showGlobal(msg) { $("globalNotice").textContent = msg; $("globalNotice").hidden = !msg; }
+
+async function ask(prompt, model, signal) {
+  return S.sample.json(prompt, { model, modelTier: tierFor(model), signal, cache: false });
+}
+
+// ---------- CASTING ----------
+$("castBtn").addEventListener("click", async () => {
+  if (!S.sample) return;
+  const brief = $("brief").value.trim(), content = $("content").value.trim();
+  if (!brief) { $("castStatus").textContent = "Write a scenario brief first."; $("brief").focus(); return; }
+  const size = +$("size").value, seats = seatsFor();
+  const preset = PRESETS.find(x => x.id === $("preset").value);
+  const seed = preset && preset.id !== "auto" ? `Start from this suggested panel and adapt it to the brief (keep, drop, or replace members): ${preset.experts.join(", ")}. Suggested criteria: ${preset.criteria.join(", ")}.` : "No starting panel; choose freely.";
+  const nCast = Math.max(1, size - seats.length);
+  const prompt = `You are casting an independent expert review panel. Read the scenario brief and the content excerpt, then choose exactly ${nCast} experts.
+
+SCENARIO BRIEF:
+${brief}
+
+CONTENT EXCERPT (first 4,000 characters):
+${content.slice(0, 4000) || "(none provided yet)"}
+
+${seed}
+
+ROSTER (prefer these roles; you may create a specific specialist only when the brief needs one the roster lacks, e.g. "Technical Copywriter for engineering trade books"):
+${ROSTER.map(r => `- ${r.role} (${r.college})`).join("\n")}
+
+Rules:
+- Cover the disciplines the brief names first, then add lenses that would catch what those miss. Mix fields; do not stack near-duplicates.
+- Every expert owns ONE distinct question, written specifically for this brief and content. No two questions may overlap.
+${seats.some(s => s.seat === "reader") ? '- Also write "readerPersona": one specific sentence describing the exact target reader or buyer named or implied by the brief (age, situation, what they want).' : ""}
+- Also list 3 to 6 short judging criteria taken from the brief (use the brief's own words where possible).
+
+Reply with only JSON in this shape:
+{"criteria":["..."],${seats.some(s => s.seat === "reader") ? '"readerPersona":"...",' : ""}"panel":[{"role":"...","discipline":"...","question":"...?"}]}`;
+  $("castBtn").disabled = true; $("castStatus").textContent = "Casting the panel… (Claude reads the brief, usually 10–40 seconds)";
+  try {
+    const out = await ask(prompt, "claude-sonnet-5-5");
+    const panel = Array.isArray(out && out.panel) ? out.panel : [];
+    if (!panel.length) throw { code: "invalid_json" };
+    S.panel = [];
+    panel.slice(0, 15).forEach(p => addExpert({ role: String(p.role || "Expert"), discipline: String(p.discipline || ""), question: String(p.question || "") }));
+    seats.forEach(s => { if (s.seat === "reader" && out.readerPersona) s.discipline = String(out.readerPersona); addExpert(s); });
+    if (Array.isArray(out.criteria) && out.criteria.length) $("criteria").value = out.criteria.map(String).slice(0, 8).join(", ");
+    $("castStatus").textContent = `Cast ${S.panel.length} experts. Review them in step 2, then run.`;
+    renderPanel(); saveDraft();
+    $("s2h").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    $("castStatus").textContent = errCopy(e && e.code);
+    if (e && FATAL.has(e.code)) showGlobal(errCopy(e.code));
+  } finally { $("castBtn").disabled = false; }
+});
+
+// ---------- RUN ----------
+function updateRunBtn() { $("runBtn").disabled = S.running || !S.sample || !S.panel.some(p => p.on && p.role.trim()); }
+
+function expertPrompt(p, brief, criteria, content) {
+  const clipped = content.length > 60000 ? content.slice(0, 60000) + "\n[...content cut at 60,000 characters...]" : content;
+  return `You are a ${p.role}${p.discipline ? ` (${p.discipline})` : ""}. You are one member of an independent review panel. You have not seen any other member's view and must not guess at them.
+
+Stay strictly inside your own discipline's lens and expertise. Judge only what someone in your role is qualified to judge; if a criterion is outside your lens, give it null rather than guessing.
+
+THE QUESTION YOU OWN:
+${p.question || "What does your discipline see here that others would miss?"}
+
+SCENARIO BRIEF FROM THE PERSON REQUESTING THE REVIEW:
+${brief || "(no brief given)"}
+
+JUDGING CRITERIA:
+${criteria.length ? criteria.join("; ") : "(none given; judge on your discipline's own standards)"}
+
+CONTENT UNDER REVIEW:
+<<<
+${clipped}
+>>>
+
+Be specific: point to exact parts of the content. Be honest, not flattering; praise only what earns it. Write in plain sentences, no markdown.
+
+Reply with only JSON in this shape (2 to 4 items per list):
+{"read":"2-4 sentence overall read, in your professional voice","strengths":["..."],"problems":["..."],"fixes":["a concrete, doable fix"],"scores":{${(criteria.length ? criteria : ["Overall"]).map(c => JSON.stringify(c) + ":7").join(",")}},"verdict":"one-line verdict"}
+Scores are integers 1-10, or null for criteria outside your lens.`;
+}
+
+function card(p) {
+  const st = el("span", { class: "status st-wait", text: "WAITING" });
+  const body = el("div", { class: "thinking", text: "In the queue." });
+  const c = el("article", { class: "rcard" }, el("div", { class: "rhead" }, el("div", {}, el("h3", { text: p.role }), p.discipline ? el("div", { class: "hint", text: p.discipline }) : null), st), el("p", { class: "q", text: p.question }), body);
+  return { c, st, body };
+}
+function setStatus(ui, kind, label) { ui.st.className = "status st-" + kind; ui.st.textContent = label; }
+function list(title, items, cls) { if (!Array.isArray(items) || !items.length) return null; return el("div", {}, el("div", { class: "kv " + cls, text: title }), el("ul", { class: "l" }, items.map(i => el("li", { text: String(i) })))); }
+function scoreRows(scores) {
+  if (!scores || typeof scores !== "object") return null;
+  const rows = Object.entries(scores).filter(([, v]) => typeof v === "number" && isFinite(v));
+  if (!rows.length) return null;
+  return el("div", { class: "scores" }, rows.map(([k, v]) => { const n = Math.max(0, Math.min(10, Math.round(v))); return el("div", { class: "sc" }, el("span", { text: k }), el("div", { class: "bar", role: "img", "aria-label": `${k}: ${n} out of 10` }, el("i", { style: `width:${n * 10}%` })), el("span", { class: "num", text: String(n) })); }));
+}
+function fillCard(ui, r) {
+  ui.body.replaceWith(ui.body = el("div", { style: "display:flex;flex-direction:column;gap:8px" },
+    r.read ? el("p", { style: "margin:0", text: String(r.read) }) : null,
+    list("✓ Strengths", r.strengths, "plus"), list("! Problems", r.problems, "minus"), list("→ Fixes", r.fixes, "fix"),
+    scoreRows(r.scores), r.verdict ? el("div", { class: "verdict-line", text: "Verdict: " + r.verdict }) : null));
+}
+
+$("runBtn").addEventListener("click", runPanel);
+$("stopBtn").addEventListener("click", () => { S.stopped = true; S.ctrls.forEach(c => c.abort()); });
+
+async function runPanel() {
+  if (!S.sample || S.running) return;
+  const members = S.panel.filter(p => p.on && p.role.trim());
+  const content = $("content").value.trim(), brief = $("brief").value.trim(), criteria = getCriteria();
+  if (!content) { $("runStatus").textContent = "Paste the content to analyze in step 1."; $("content").focus(); return; }
+  S.running = true; S.stopped = false; S.ctrls = []; S.results = {}; S.synth = null; showGlobal("");
+  S.lastRun = { brief, criteria, content, members: members.map(m => ({ ...m })), expertModel: $("expertModel").value };
+  updateRunBtn(); $("stopBtn").hidden = false; $("exportRow").hidden = true;
+  $("synthBox").replaceChildren(el("div", { class: "empty", text: "Experts are working. The synthesis runs when they finish." }));
+  const grid = $("results"); grid.replaceChildren();
+  const uis = new Map(); members.forEach(m => { const u = card(m); uis.set(m.id, u); grid.append(u.c); });
+  $("s3h").scrollIntoView({ behavior: "smooth", block: "start" });
+  let done = 0, halted = null;
+  const queue = [...members];
+  const model = $("expertModel").value;
+  const worker = async () => {
+    while (queue.length && !S.stopped && !halted) {
+      const m = queue.shift(), ui = uis.get(m.id);
+      const ctl = new AbortController(); S.ctrls.push(ctl);
+      setStatus(ui, "run", "THINKING"); ui.body.textContent = "Reading and judging…";
+      try {
+        const r = await ask(expertPrompt(m, brief, criteria, content), model, ctl.signal);
+        if (!r || typeof r !== "object") throw { code: "invalid_json" };
+        S.results[m.id] = r; fillCard(ui, r); setStatus(ui, "done", "✓ DONE");
+      } catch (e) {
+        const code = e && e.code;
+        if (code === "cancelled") { setStatus(ui, "stop", "STOPPED"); ui.body.textContent = "Stopped before finishing."; }
+        else { setStatus(ui, "fail", code === "refused" ? "✕ DECLINED" : "✕ FAILED"); ui.body.textContent = errCopy(code); }
+        if (FATAL.has(code) || code === "rate_limited") halted = code;
+      }
+      done++; $("runStatus").textContent = `${done} of ${members.length} experts finished.`;
+    }
+  };
+  $("runStatus").textContent = `0 of ${members.length} experts finished.`;
+  await Promise.all([worker(), worker(), worker()]);
+  members.forEach(m => { const ui = uis.get(m.id); if (ui.st.textContent === "WAITING") { setStatus(ui, "stop", "NOT RUN"); ui.body.textContent = halted ? errCopy(halted) : "Stopped before this expert ran."; } });
+  if (halted) showGlobal(errCopy(halted));
+  $("stopBtn").hidden = true;
+  const got = Object.keys(S.results).length;
+  if (got && !S.stopped && !FATAL.has(halted)) await runSynth();
+  else if (got) { renderSynthEmpty(`${got} expert${got > 1 ? "s" : ""} finished. Press Run synthesis again to combine what's done.`); $("exportRow").hidden = false; }
+  else renderSynthEmpty("No expert finished, so there is nothing to synthesize yet.");
+  S.running = false; updateRunBtn();
+}
+function renderSynthEmpty(t) { $("synthBox").replaceChildren(el("div", { class: "empty", text: t })); }
+
+// ---------- SYNTHESIS ----------
+$("resynthBtn").addEventListener("click", async () => { if (S.running) return; S.running = true; updateRunBtn(); await runSynth(); S.running = false; updateRunBtn(); });
+async function runSynth() {
+  const L = S.lastRun; if (!L) return;
+  const done = L.members.filter(m => S.results[m.id]);
+  if (!done.length) return;
+  const ctl = new AbortController(); S.ctrls.push(ctl);
+  $("stopBtn").hidden = false; S.stopped = false;
+  $("synthBox").replaceChildren(el("div", { class: "empty", text: "Synthesizing the panel's findings… (Opus thinks before it writes; this can take a minute or two.)" }));
+  const panelText = done.map(m => `### ${m.role}${m.discipline ? " (" + m.discipline + ")" : ""}\nQuestion owned: ${m.question}\n${JSON.stringify(S.results[m.id])}`).join("\n\n");
+  const prompt = `You are the chair of an independent expert review panel. Each expert below worked alone without seeing the others. Your job is to synthesize their findings into a decision the requester can act on.
+
+SCENARIO BRIEF:
+${L.brief || "(none)"}
+
+JUDGING CRITERIA:
+${L.criteria.length ? L.criteria.join("; ") : "(none given; use Overall)"}
+
+CONTENT EXCERPT (first 8,000 characters, for checking claims):
+<<<
+${L.content.slice(0, 8000)}
+>>>
+
+PANEL FINDINGS:
+${panelText}
+
+Instructions:
+- Weigh experts by relevance to the brief, not by count. Where experts disagree, decide who is right and say why.
+- Name what no expert covered that the brief needed.
+- Rank fixes by impact on the brief's goals. Be concrete.
+- Plain sentences, no markdown.
+
+Reply with only JSON in this shape:
+{"verdict":"Go" | "Revise" | "Rethink","headline":"one sentence","summary":"3-5 sentences","scorecard":[{"criterion":"...","score":1-10,"note":"one sentence"}],"agreements":["..."],"conflicts":[{"issue":"...","positions":"who said what","ruling":"who is right and why"}],"fixes":[{"fix":"...","impact":"High" | "Medium" | "Low","raisedBy":"roles"}],"blindSpots":["..."],"nextSteps":["..."]}`;
+  try {
+    const s = await ask(prompt, $("synthModel").value, ctl.signal);
+    if (!s || typeof s !== "object") throw { code: "invalid_json" };
+    S.synth = s; renderSynth(s);
+  } catch (e) {
+    renderSynthEmpty("Synthesis didn't finish: " + errCopy(e && e.code));
+    if (e && FATAL.has(e.code)) showGlobal(errCopy(e.code));
+  } finally { $("stopBtn").hidden = true; $("exportRow").hidden = !Object.keys(S.results).length; }
+}
+const arr = x => Array.isArray(x) ? x : [];
+function renderSynth(s) {
+  const v = String(s.verdict || "Revise"); const vk = /rethink|no[- ]?go/i.test(v) ? "rethink" : /^\s*go\b/i.test(v) ? "go" : "revise";
+  const icon = { go: "✓", revise: "!", rethink: "✕" }[vk];
+  const box = el("div", { class: "synth" },
+    el("div", { class: "row" }, el("span", { class: "vbadge v-" + vk, text: `${icon} ${v.toUpperCase()}` }), el("strong", { style: "font-size:17px", text: s.headline || "" })),
+    s.summary ? el("p", { style: "margin:0;max-width:75ch", text: s.summary }) : null);
+  const sc = arr(s.scorecard).filter(r => r && r.criterion);
+  if (sc.length) box.append(el("div", {}, el("h4", { text: "Scorecard" }), el("div", { class: "scores" }, sc.map(r => { const n = Math.max(0, Math.min(10, Math.round(+r.score || 0))); return el("div", {}, el("div", { class: "sc" }, el("strong", { text: r.criterion }), el("div", { class: "bar", role: "img", "aria-label": `${r.criterion}: ${n} out of 10` }, el("i", { style: `width:${n * 10}%` })), el("span", { class: "num", text: String(n) })), r.note ? el("div", { class: "hint", text: r.note }) : null); }))));
+  const fixes = arr(s.fixes).filter(f => f && f.fix);
+  if (fixes.length) box.append(el("div", {}, el("h4", { text: "Fixes, ranked" }), el("div", { class: "tbl-wrap" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Impact" }), el("th", { text: "Fix" }), el("th", { text: "Raised by" }))), el("tbody", {}, fixes.map(f => { const imp = ["High", "Medium", "Low"].includes(f.impact) ? f.impact : "Medium"; return el("tr", {}, el("td", {}, el("span", { class: "imp imp-" + imp, text: imp.toUpperCase() })), el("td", { text: f.fix }), el("td", { class: "hint", text: f.raisedBy || "" })); }))))));
+  const cols = el("div", { class: "cols" });
+  const agree = list("✓ Where the panel agrees", s.agreements, "plus");
+  const blind = list("! Blind spots", s.blindSpots, "minus");
+  const conf = arr(s.conflicts).filter(c => c && c.issue);
+  const confBox = conf.length ? el("div", {}, el("div", { class: "kv minus", text: "⇄ Conflicts and rulings" }), el("div", { style: "display:flex;flex-direction:column;gap:10px" }, conf.map(c => el("div", { class: "conflict" }, el("strong", { text: c.issue }), c.positions ? el("span", { class: "hint", text: c.positions }) : null, c.ruling ? el("span", { text: "Ruling: " + c.ruling }) : null)))) : null;
+  const left = el("div", { style: "display:flex;flex-direction:column;gap:12px" }, agree, blind);
+  const right = el("div", { style: "display:flex;flex-direction:column;gap:12px" }, confBox, list("→ Next steps", s.nextSteps, "fix"));
+  cols.append(left, right); box.append(cols);
+  $("synthBox").replaceChildren(box);
+}
+
+// ---------- EXPORT: plain text ----------
+function reportText() {
+  const L = S.lastRun || {}; const s = S.synth; const out = [];
+  out.push("OMNISOPHISTIC PANEL REPORT", "");
+  if (L.brief) out.push("BRIEF", L.brief, "");
+  if (L.criteria && L.criteria.length) out.push("CRITERIA", L.criteria.join(", "), "");
+  if (s) {
+    out.push("VERDICT: " + String(s.verdict || "").toUpperCase(), s.headline || "", "", s.summary || "", "");
+    if (arr(s.scorecard).length) { out.push("SCORECARD"); arr(s.scorecard).forEach(r => out.push(`${r.criterion}: ${r.score}/10. ${r.note || ""}`)); out.push(""); }
+    if (arr(s.fixes).length) { out.push("FIXES, RANKED"); arr(s.fixes).forEach((f, i) => out.push(`${i + 1}. [${f.impact || ""}] ${f.fix}${f.raisedBy ? " (raised by " + f.raisedBy + ")" : ""}`)); out.push(""); }
+    if (arr(s.agreements).length) { out.push("WHERE THE PANEL AGREES"); arr(s.agreements).forEach(a => out.push("• " + a)); out.push(""); }
+    if (arr(s.conflicts).length) { out.push("CONFLICTS AND RULINGS"); arr(s.conflicts).forEach(c => out.push(`• ${c.issue}`, `  Positions: ${c.positions || ""}`, `  Ruling: ${c.ruling || ""}`)); out.push(""); }
+    if (arr(s.blindSpots).length) { out.push("BLIND SPOTS"); arr(s.blindSpots).forEach(a => out.push("• " + a)); out.push(""); }
+    if (arr(s.nextSteps).length) { out.push("NEXT STEPS"); arr(s.nextSteps).forEach((a, i) => out.push(`${i + 1}. ${a}`)); out.push(""); }
+  }
+  out.push("INDIVIDUAL EXPERTS", "");
+  (L.members || []).forEach(m => { const r = S.results[m.id]; if (!r) return;
+    out.push(m.role.toUpperCase() + (m.discipline ? " (" + m.discipline + ")" : ""), "Question: " + m.question, r.read || "");
+    if (arr(r.strengths).length) out.push("Strengths:", ...arr(r.strengths).map(x => "• " + x));
+    if (arr(r.problems).length) out.push("Problems:", ...arr(r.problems).map(x => "• " + x));
+    if (arr(r.fixes).length) out.push("Fixes:", ...arr(r.fixes).map(x => "• " + x));
+    const sc = r.scores && typeof r.scores === "object" ? Object.entries(r.scores).filter(([, v]) => typeof v === "number") : [];
+    if (sc.length) out.push("Scores: " + sc.map(([k, v]) => `${k} ${v}/10`).join(", "));
+    if (r.verdict) out.push("Verdict: " + r.verdict);
+    out.push("");
+  });
+  return out.join("\n");
+}
+$("copyBtn").addEventListener("click", () => {
+  const t = reportText();
+  const fallback = () => { const ta = el("textarea", { style: "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0" }); ta.value = t; document.body.append(ta); ta.select(); try { document.execCommand("copy"); toast("Copied"); } catch (e) { toast("Select and copy manually"); } ta.remove(); };
+  try { navigator.clipboard.writeText(t).then(() => toast("Copied"), fallback); } catch (e) { fallback(); }
+});
+
+// ---------- EXPORT: PDF ----------
+const clean = s => String(s == null ? "" : s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...").replace(/[•]/g, "-").replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, "");
+$("pdfBtn").addEventListener("click", async () => {
+  if (!window.jspdf || !S.downloads) return;
+  const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: "pt", format: "letter" });
+  const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 56, maxW = W - M * 2; let y = M;
+  const need = h => { if (y + h > H - M) { doc.addPage(); y = M; } };
+  const text = (t, font, style, size, gap = 4) => { doc.setFont(font, style); doc.setFontSize(size); const lines = doc.splitTextToSize(clean(t), maxW); lines.forEach(l => { need(size * 1.3); doc.text(l, M, y); y += size * 1.3; }); y += gap; };
+  const head = t => { y += 8; text(t, "helvetica", "bold", 13, 2); };
+  const body = t => text(t, "times", "normal", 11);
+  const bullet = t => text("- " + t, "times", "normal", 11, 1);
+  const L = S.lastRun || {}, s = S.synth;
+  text("Omnisophistic Panel Report", "helvetica", "bold", 24, 2);
+  if (L.brief) text(L.brief, "times", "italic", 11, 10);
+  if (L.criteria && L.criteria.length) { head("Criteria"); body(L.criteria.join(", ")); }
+  if (s) {
+    head("Verdict: " + String(s.verdict || "")); if (s.headline) text(s.headline, "times", "bold", 12); if (s.summary) body(s.summary);
+    if (arr(s.scorecard).length) { head("Scorecard"); arr(s.scorecard).forEach(r => body(`${r.criterion}: ${r.score}/10. ${r.note || ""}`)); }
+    if (arr(s.fixes).length) { head("Fixes, ranked"); arr(s.fixes).forEach((f, i) => body(`${i + 1}. [${f.impact || ""}] ${f.fix}${f.raisedBy ? " (raised by " + f.raisedBy + ")" : ""}`)); }
+    if (arr(s.agreements).length) { head("Where the panel agrees"); arr(s.agreements).forEach(bullet); }
+    if (arr(s.conflicts).length) { head("Conflicts and rulings"); arr(s.conflicts).forEach(c => { text(c.issue, "times", "bold", 11, 1); if (c.positions) body("Positions: " + c.positions); if (c.ruling) body("Ruling: " + c.ruling); }); }
+    if (arr(s.blindSpots).length) { head("Blind spots"); arr(s.blindSpots).forEach(bullet); }
+    if (arr(s.nextSteps).length) { head("Next steps"); arr(s.nextSteps).forEach((a, i) => body(`${i + 1}. ${a}`)); }
+  }
+  y += 10; text("Individual experts", "helvetica", "bold", 16, 4);
+  (L.members || []).forEach(m => { const r = S.results[m.id]; if (!r) return;
+    head(m.role + (m.discipline ? " (" + m.discipline + ")" : "")); text("Question: " + m.question, "times", "italic", 10.5);
+    if (r.read) body(r.read);
+    if (arr(r.strengths).length) { text("Strengths", "helvetica", "bold", 10.5, 1); arr(r.strengths).forEach(bullet); }
+    if (arr(r.problems).length) { text("Problems", "helvetica", "bold", 10.5, 1); arr(r.problems).forEach(bullet); }
+    if (arr(r.fixes).length) { text("Fixes", "helvetica", "bold", 10.5, 1); arr(r.fixes).forEach(bullet); }
+    const sc = r.scores && typeof r.scores === "object" ? Object.entries(r.scores).filter(([, v]) => typeof v === "number") : [];
+    if (sc.length) body("Scores: " + sc.map(([k, v]) => `${k} ${v}/10`).join(", "));
+    if (r.verdict) text("Verdict: " + r.verdict, "times", "bold", 11);
+  });
+  try { await S.downloads.save({ filename: "omnisophistic-panel-report.pdf", data: doc.output("blob") }); toast("Saved"); }
+  catch (e) { if (e && e.code !== "declined") toast("Download isn't available here"); }
+});
+
+renderPanel();
+
+// ---------- CONNECT ----------
+(async () => {
+  const conn = $("conn");
+  try {
+    const [sample, downloads] = await Promise.all([window.claude ? claude.use("sample") : null, window.claude ? claude.use("downloads").catch(() => null) : null]);
+    S.sample = sample; S.downloads = downloads;
+  } catch (e) { S.sample = null; }
+  if (S.sample) { conn.textContent = "● Connected to Claude"; conn.className = "conn on"; }
+  else { conn.textContent = "✕ Claude not available"; conn.className = "conn off"; showGlobal("This page runs its experts through Claude, so it only works when opened inside Claude. You can still edit the brief and panel here."); $("castBtn").disabled = true; }
+  $("pdfBtn").hidden = !(S.downloads && window.jspdf);
+  updateRunBtn();
+})();
+})();
+</script>
+
+</body></html>
